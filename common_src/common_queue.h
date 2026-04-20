@@ -47,7 +47,8 @@ public:
 
     bool try_pop(T& item) {
         std::unique_lock<std::mutex> lock(mtx);
-        if (q.empty()) return false;
+        if (q.empty())
+            return false;
         item = std::move(q.front());
         q.pop();
         return true;

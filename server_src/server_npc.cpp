@@ -1,19 +1,13 @@
 #include "server_npc.h"
 
-Npc::Npc(const std::string& name, uint8_t code, int respawn_ticks)
-    : name(name), code(code), respawn_ticks(respawn_ticks), alive(true), ticks_remaining(0) {}
+Npc::Npc(const std::string& name, uint8_t code, int respawn_ticks):
+        name(name), code(code), respawn_ticks(respawn_ticks), alive(true), ticks_remaining(0) {}
 
-const std::string& Npc::get_name() const {
-    return name;
-}
+const std::string& Npc::get_name() const { return name; }
 
-uint8_t Npc::get_code() const {
-    return code;
-}
+uint8_t Npc::get_code() const { return code; }
 
-bool Npc::is_alive() const {
-    return alive;
-}
+bool Npc::is_alive() const { return alive; }
 
 bool Npc::defeat() {
     if (!alive)

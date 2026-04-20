@@ -5,23 +5,23 @@
 #include <string>
 
 class Npc {
-    private:
-        std::string name;
-        uint8_t code;
-        int respawn_ticks;
-        bool alive;
-        int ticks_remaining;
-    
-    public:
-        Npc(const std::string& name, uint8_t code, int respawn_ticks);
+private:
+    std::string name;
+    uint8_t code;
+    int respawn_ticks;
+    bool alive;
+    int ticks_remaining;
 
-        const std::string& get_name() const;
-        uint8_t get_code() const;
-        bool is_alive() const;
+public:
+    Npc(const std::string& name, uint8_t code, int respawn_ticks);
 
-        bool defeat();
+    const std::string& get_name() const;
+    uint8_t get_code() const;
+    bool is_alive() const;
 
-        bool tick();
+    bool defeat();
+
+    bool tick();
 };
 
 #endif

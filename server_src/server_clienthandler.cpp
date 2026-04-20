@@ -1,0 +1,99 @@
+#include "server_clienthandler.h"
+
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <arpa/inet.h>
+
+// ----------- Receiver -------------
+
+Receiver::Receiver(Socket& skt, Queue<GameCommand>& gameloop_queue,
+                   Queue<std::vector<uint8_t>>& send_queue, ClientsMonitor& monitor, int id):
+        skt(skt),
+        gameloop_queue(gameloop_queue),
+        send_queue(send_queue),
+        monitor(monitor),
+        id(id) {}
+
+std::string Receiver::recv_name() {
+    // Protocolo: 0x10 <name-len 2B BE> <name>
+    uint8_t type;
+    skt.recvall(&type, 1);
+
+    uint16_t name_len;
+    skt.recvall(&name_len, 2);
+    name_len = ntohs(name_len);
+
+    std::string name(name_len, '\0');
+    skt.recvall(&name[0], name_len);
+    return name;
+}
+
+void Receiver::run() {
+    try {
+        std::string player_name = recv_name();
+        monitor.add(id, &send_queue);
+
+        while (true) {
+            // Protocolo: 0x0A <npc-code>
+            uint8_t type;
+            skt.recvall(&type, 1);
+
+            uint8_t npc_code;
+            skt.recvall(&npc_code, 1);
+
+            gameloop_queue.push({player_name, npc_code});
+        }
+    } catch (const ClosedQueue&) {
+        // servidor cerrando: salir limpiamente
+    } catch (...) {
+        // socket cerrado o error de red: salir limpiamente
+    }
+    monitor.remove(id);
+    send_queue.close();
+}
+
+// ----------- Sender ------------
+
+Sender::Sender(Socket& skt, Queue<std::vector<uint8_t>>& send_queue):
+        skt(skt), send_queue(send_queue) {}
+
+void Sender::run() {
+    try {
+        while (true) {
+            std::vector<uint8_t> msg = send_queue.pop();
+            skt.sendall(msg.data(), msg.size());
+        }
+    } catch (const ClosedQueue&) {
+        // queue cerrada: salir limpiamente
+    } catch (...) {
+        // error de red: salir limpiamente
+    }
+}
+
+// ------------ ClientHandler --------------
+
+ClientHandler::ClientHandler(Socket skt, Queue<GameCommand>& gameloop_queue,
+                             ClientsMonitor& monitor, int id):
+        id(id),
+        skt(std::move(skt)),
+        send_queue(),
+        receiver(this->skt, gameloop_queue, send_queue, monitor, id),
+        sender(this->skt, send_queue) {}
+
+void ClientHandler::start() {
+    receiver.start();
+    sender.start();
+}
+
+void ClientHandler::stop() {
+    skt.shutdown(2);
+    send_queue.close();
+}
+
+void ClientHandler::join() {
+    receiver.join();
+    sender.join();
+}
