@@ -7,8 +7,6 @@ const std::string& Npc::get_name() const { return name; }
 
 uint8_t Npc::get_code() const { return code; }
 
-bool Npc::is_alive() const { return alive; }
-
 bool Npc::defeat() {
     if (!alive)
         return false;

@@ -1,5 +1,5 @@
-#ifndef SERVER_CLIENTSMONITOR_H
-#define SERVER_CLIENTSMONITOR_H
+#ifndef SERVER_CLIENTSMONITOR_H_
+#define SERVER_CLIENTSMONITOR_H_
 
 #include <cstdint>
 #include <map>
@@ -24,4 +24,4 @@ public:
     void broadcast(const std::vector<uint8_t>& msg);
 };
 
-#endif
+#endif  // SERVER_CLIENTSMONITOR_H_

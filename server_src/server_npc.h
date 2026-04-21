@@ -1,5 +1,5 @@
-#ifndef SERVER_NPC_H
-#define SERVER_NPC_H
+#ifndef SERVER_NPC_H_
+#define SERVER_NPC_H_
 
 #include <cstdint>
 #include <string>
@@ -17,11 +17,10 @@ public:
 
     const std::string& get_name() const;
     uint8_t get_code() const;
-    bool is_alive() const;
 
     bool defeat();
 
     bool tick();
 };
 
-#endif
+#endif  // SERVER_NPC_H_

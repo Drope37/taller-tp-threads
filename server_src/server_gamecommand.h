@@ -1,5 +1,5 @@
-#ifndef SERVER_GAMECOMMAND_H
-#define SERVER_GAMECOMMAND_H
+#ifndef SERVER_GAMECOMMAND_H_
+#define SERVER_GAMECOMMAND_H_
 
 #include <cstdint>
 #include <string>
@@ -9,4 +9,4 @@ struct GameCommand {
     uint8_t npc_code;
 };
 
-#endif
+#endif  // SERVER_GAMECOMMAND_H_

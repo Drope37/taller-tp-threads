@@ -13,8 +13,6 @@ void ClientsMonitor::remove(int id) {
 }
 
 void ClientsMonitor::broadcast(const std::vector<uint8_t>& msg) {
-    // TODO: iterar queues, hacer push en cada una
-    // Si lanza ClosedQueue, marcarla para eliminar
     std::unique_lock<std::mutex> lock(mtx);
     std::vector<int> to_remove;
 

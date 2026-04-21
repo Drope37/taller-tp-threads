@@ -1,5 +1,5 @@
-#ifndef SERVER_GAMELOOP_H
-#define SERVER_GAMELOOP_H
+#ifndef SERVER_GAMELOOP_H_
+#define SERVER_GAMELOOP_H_
 
 #include <atomic>
 #include <string>
@@ -29,9 +29,9 @@ protected:
     void run() override;
 
 public:
-    explicit GameLoop(Queue<GameCommand>& queue, ClientsMonitor& monitor);
+    GameLoop(Queue<GameCommand>& queue, ClientsMonitor& monitor);
 
     void stop();
 };
 
-#endif
+#endif  // SERVER_GAMELOOP_H_

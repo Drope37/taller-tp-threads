@@ -1,5 +1,5 @@
-#ifndef SERVER_ACCEPTOR_H
-#define SERVER_ACCEPTOR_H
+#ifndef SERVER_ACCEPTOR_H_
+#define SERVER_ACCEPTOR_H_
 
 #include <atomic>
 #include <list>
@@ -33,4 +33,4 @@ public:
     void stop();
 };
 
-#endif
+#endif  // SERVER_ACCEPTOR_H_
