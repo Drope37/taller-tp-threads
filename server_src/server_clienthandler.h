@@ -1,6 +1,7 @@
-#ifndef SERVER_CLIENTHANDLER_H
-#define SERVER_CLIENTHANDLER_H
+#ifndef SERVER_CLIENTHANDLER_H_
+#define SERVER_CLIENTHANDLER_H_
 
+#include <atomic>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -19,7 +20,7 @@ private:
     Queue<std::vector<uint8_t>>& send_queue;
     ClientsMonitor& monitor;
     int id;
-    bool& receiver_done;
+    std::atomic<bool>& receiver_done;
 
     std::string recv_name();
 
@@ -29,7 +30,7 @@ protected:
 public:
     Receiver(Socket& skt, Queue<GameCommand>& gameloop_queue,
              Queue<std::vector<uint8_t>>& send_queue, ClientsMonitor& monitor, int id,
-             bool& receiver_done);
+             std::atomic<bool>& receiver_done);
 };
 
 class Sender: public Thread {
@@ -49,7 +50,7 @@ private:
     int id;
     Socket skt;
     Queue<std::vector<uint8_t>> send_queue;
-    bool receiver_done;
+    std::atomic<bool> receiver_done;
     Receiver receiver;
     Sender sender;
 
@@ -68,4 +69,4 @@ public:
     bool is_done() const;
 };
 
-#endif
+#endif  // SERVER_CLIENTHANDLER_H_

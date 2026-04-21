@@ -1,5 +1,6 @@
 #include "server_clienthandler.h"
 
+#include <atomic>
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -11,7 +12,7 @@
 
 Receiver::Receiver(Socket& skt, Queue<GameCommand>& gameloop_queue,
                    Queue<std::vector<uint8_t>>& send_queue, ClientsMonitor& monitor, int id,
-                   bool& receiver_done):
+                   std::atomic<bool>& receiver_done):
         skt(skt),
         gameloop_queue(gameloop_queue),
         send_queue(send_queue),
@@ -21,8 +22,8 @@ Receiver::Receiver(Socket& skt, Queue<GameCommand>& gameloop_queue,
 
 std::string Receiver::recv_name() {
     // Protocolo: 0x10 <name-len 2B BE> <name>
-    uint8_t type;
-    skt.recvall(&type, 1);
+    uint8_t msg_type;
+    skt.recvall(&msg_type, 1);
 
     uint16_t name_len;
     skt.recvall(&name_len, 2);
@@ -38,16 +39,9 @@ void Receiver::run() {
         std::string player_name = recv_name();
         monitor.add(id, &send_queue);
 
-        while (true) {
-            // Protocolo: 0x0A <npc-code>
-            uint8_t type;
-            if (skt.recvall(&type, 1) == 0)
-                break;
-
-            uint8_t npc_code;
-            if (skt.recvall(&npc_code, 1) == 0)
-                break;
-
+        uint8_t msg_type;
+        uint8_t npc_code;
+        while (skt.recvall(&msg_type, 1) != 0 && skt.recvall(&npc_code, 1) != 0) {
             gameloop_queue.push({player_name, npc_code});
         }
     } catch (const ClosedQueue&) {

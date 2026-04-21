@@ -35,6 +35,11 @@ void Acceptor::run() {
             break;
         }
     }
+    for (auto& handler: handlers) {
+        handler->stop();
+        handler->join();
+    }
+    handlers.clear();
 }
 
 void Acceptor::stop() {
@@ -45,9 +50,4 @@ void Acceptor::stop() {
     try {
         listener.close();
     } catch (...) {}
-    for (auto& handler: handlers) {
-        handler->stop();
-        handler->join();
-    }
-    handlers.clear();
 }
