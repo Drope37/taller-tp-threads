@@ -19,6 +19,7 @@ private:
     Queue<std::vector<uint8_t>>& send_queue;
     ClientsMonitor& monitor;
     int id;
+    bool& receiver_done;
 
     std::string recv_name();
 
@@ -27,7 +28,8 @@ protected:
 
 public:
     Receiver(Socket& skt, Queue<GameCommand>& gameloop_queue,
-             Queue<std::vector<uint8_t>>& send_queue, ClientsMonitor& monitor, int id);
+             Queue<std::vector<uint8_t>>& send_queue, ClientsMonitor& monitor, int id,
+             bool& receiver_done);
 };
 
 class Sender: public Thread {
@@ -47,6 +49,7 @@ private:
     int id;
     Socket skt;
     Queue<std::vector<uint8_t>> send_queue;
+    bool receiver_done;
     Receiver receiver;
     Sender sender;
 
@@ -61,6 +64,8 @@ public:
     void start();
     void stop();
     void join();
+
+    bool is_done() const;
 };
 
 #endif

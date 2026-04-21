@@ -10,12 +10,14 @@
 // ----------- Receiver -------------
 
 Receiver::Receiver(Socket& skt, Queue<GameCommand>& gameloop_queue,
-                   Queue<std::vector<uint8_t>>& send_queue, ClientsMonitor& monitor, int id):
+                   Queue<std::vector<uint8_t>>& send_queue, ClientsMonitor& monitor, int id,
+                   bool& receiver_done):
         skt(skt),
         gameloop_queue(gameloop_queue),
         send_queue(send_queue),
         monitor(monitor),
-        id(id) {}
+        id(id),
+        receiver_done(receiver_done) {}
 
 std::string Receiver::recv_name() {
     // Protocolo: 0x10 <name-len 2B BE> <name>
@@ -53,6 +55,7 @@ void Receiver::run() {
     }
     monitor.remove(id);
     send_queue.close();
+    receiver_done = true;
 }
 
 // ----------- Sender ------------
@@ -80,7 +83,8 @@ ClientHandler::ClientHandler(Socket skt, Queue<GameCommand>& gameloop_queue,
         id(id),
         skt(std::move(skt)),
         send_queue(),
-        receiver(this->skt, gameloop_queue, send_queue, monitor, id),
+        receiver_done(false),
+        receiver(this->skt, gameloop_queue, send_queue, monitor, id, receiver_done),
         sender(this->skt, send_queue) {}
 
 void ClientHandler::start() {
@@ -97,3 +101,5 @@ void ClientHandler::join() {
     receiver.join();
     sender.join();
 }
+
+bool ClientHandler::is_done() const { return receiver_done; }
