@@ -8,6 +8,8 @@
 
 #include <arpa/inet.h>
 
+#include "../common_src/common_protocol_constants.h"
+
 // ----------- Receiver -------------
 
 Receiver::Receiver(Socket& skt, Queue<GameCommand>& gameloop_queue,
@@ -21,7 +23,6 @@ Receiver::Receiver(Socket& skt, Queue<GameCommand>& gameloop_queue,
         receiver_done(receiver_done) {}
 
 std::string Receiver::recv_name() {
-    // Protocolo: 0x10 <name-len 2B BE> <name>
     uint8_t msg_type;
     skt.recvall(&msg_type, 1);
 
@@ -42,7 +43,8 @@ void Receiver::run() {
         uint8_t msg_type;
         uint8_t npc_code;
         while (skt.recvall(&msg_type, 1) != 0 && skt.recvall(&npc_code, 1) != 0) {
-            gameloop_queue.push({player_name, npc_code});
+            if (msg_type == MSG_DEFEAT)
+                gameloop_queue.push({player_name, npc_code});
         }
     } catch (const ClosedQueue&) {
         // servidor cerrando: salir limpiamente
@@ -61,12 +63,10 @@ Sender::Sender(Socket& skt, Queue<std::vector<uint8_t>>& send_queue):
 
 void Sender::run() {
     try {
-        while (true) {
-            std::vector<uint8_t> msg = send_queue.pop();
+        std::vector<uint8_t> msg;
+        while (send_queue.pop(msg)) {
             skt.sendall(msg.data(), msg.size());
         }
-    } catch (const ClosedQueue&) {
-        // queue cerrada: salir limpiamente
     } catch (...) {
         // error de red: salir limpiamente
     }

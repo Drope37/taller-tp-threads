@@ -33,16 +33,16 @@ public:
         cv.notify_all();
     }
 
-    T pop() {
+    bool pop(T& item) {
         std::unique_lock<std::mutex> lock(mtx);
         while (q.empty()) {
             if (closed)
-                throw ClosedQueue{};
+                return false;
             cv.wait(lock);
         }
-        T item = std::move(q.front());
+        item = std::move(q.front());
         q.pop();
-        return item;
+        return true;
     }
 
     bool try_pop(T& item) {
