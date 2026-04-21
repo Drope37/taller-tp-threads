@@ -6,18 +6,19 @@
 
 #include <arpa/inet.h>
 
+#include "../common_src/common_protocol_constants.h"
 #include "../common_src/common_socket.h"
 
 // Tabla npc nombre -> codigo
 static const std::map<std::string, uint8_t> NPC_CODES = {
-        {"Orc", 0x01}, {"Wold", 0x02}, {"Dragon", 0x03}, {"Skeleton", 0x04}};
+        {"Orc", NPC_ORC}, {"Wolf", NPC_WOLF}, {"Dragon", NPC_DRAGON}, {"Skeleton", NPC_SKELETON}};
 
 // Tabla npc codigo -> nombre
 static const std::map<uint8_t, std::string> NPC_NAMES = {
-        {0x01, "Orc"}, {0x02, "Wold"}, {0x03, "Dragon"}, {0x04, "Skeleton"}};
+        {NPC_ORC, "Orc"}, {NPC_WOLF, "Wolf"}, {NPC_DRAGON, "Dragon"}, {NPC_SKELETON, "Skeleton"}};
 
 static void send_registration(Socket& skt, const std::string& name) {
-    uint8_t type = 0x10;
+    uint8_t type = MSG_REGISTER;
     skt.sendall(&type, 1);
 
     uint16_t name_len = htons(name.size());
@@ -27,7 +28,7 @@ static void send_registration(Socket& skt, const std::string& name) {
 }
 
 static void send_defeat(Socket& skt, uint8_t npc_code) {
-    uint8_t type = 0x0A;
+    uint8_t type = MSG_DEFEAT;
     skt.sendall(&type, 1);
     skt.sendall(&npc_code, 1);
 }
@@ -40,7 +41,7 @@ static void recv_and_print(Socket& skt) {
     // header[1] distingue el tipo
 
     switch (header[1]) {
-        case 0x0C: {
+        case MSG_DEFEATED: {
             // Jugador derrotó a un npc
             uint16_t name_len;
             skt.recvall(&name_len, 2);
@@ -55,7 +56,7 @@ static void recv_and_print(Socket& skt) {
             std::cout << name << " defeated " << NPC_NAMES.at(npc_code) << std::endl;
             break;
         }
-        case 0x0D: {
+        case MSG_SPAWNED: {
             // NPC apareció
             uint8_t npc_code;
             skt.recvall(&npc_code, 1);

@@ -8,12 +8,14 @@
 
 #include <arpa/inet.h>
 
+#include "../common_src/common_protocol_constants.h"
+
 GameLoop::GameLoop(Queue<GameCommand>& queue, ClientsMonitor& monitor):
         command_queue(queue), monitor(monitor), running(false) {
-    npcs.emplace_back("Orc", 0x01, 15);
-    npcs.emplace_back("Wolf", 0x02, 10);
-    npcs.emplace_back("Dragon", 0x03, 25);
-    npcs.emplace_back("Skeleton", 0x04, 15);
+    npcs.emplace_back("Orc", NPC_ORC, 15);
+    npcs.emplace_back("Wolf", NPC_WOLF, 10);
+    npcs.emplace_back("Dragon", NPC_DRAGON, 25);
+    npcs.emplace_back("Skeleton", NPC_SKELETON, 15);
 }
 
 void GameLoop::process_commands() {
@@ -42,10 +44,9 @@ void GameLoop::simulate_world() {
 }
 
 std::vector<uint8_t> GameLoop::build_defeat_msg(const std::string& player_name, uint8_t npc_code) {
-    // 0x06 0x0C <name-len 2B BE> <name> <npc-code>
     std::vector<uint8_t> msg;
-    msg.push_back(0x06);
-    msg.push_back(0x0C);
+    msg.push_back(MSG_EVENT);
+    msg.push_back(MSG_DEFEATED);
     uint16_t len = htons(static_cast<uint16_t>(player_name.size()));
     uint8_t* len_ptr = reinterpret_cast<uint8_t*>(&len);
     msg.push_back(len_ptr[0]);
@@ -57,8 +58,7 @@ std::vector<uint8_t> GameLoop::build_defeat_msg(const std::string& player_name, 
 }
 
 std::vector<uint8_t> GameLoop::build_spawn_msg(uint8_t npc_code) {
-    // 0x06 0x0D <npc-code>
-    return {0x06, 0x0D, npc_code};
+    return {MSG_EVENT, MSG_SPAWNED, npc_code};
 }
 
 void GameLoop::run() {
