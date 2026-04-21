@@ -39,7 +39,12 @@ void Acceptor::run() {
 
 void Acceptor::stop() {
     running = false;
-    listener.shutdown(2);
+    try {
+        listener.shutdown(2);
+    } catch (...) {}
+    try {
+        listener.close();
+    } catch (...) {}
     for (auto& handler: handlers) {
         handler->stop();
         handler->join();

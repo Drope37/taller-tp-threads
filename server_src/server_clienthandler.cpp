@@ -41,10 +41,12 @@ void Receiver::run() {
         while (true) {
             // Protocolo: 0x0A <npc-code>
             uint8_t type;
-            skt.recvall(&type, 1);
+            if (skt.recvall(&type, 1) == 0)
+                break;
 
             uint8_t npc_code;
-            skt.recvall(&npc_code, 1);
+            if (skt.recvall(&npc_code, 1) == 0)
+                break;
 
             gameloop_queue.push({player_name, npc_code});
         }
@@ -93,7 +95,9 @@ void ClientHandler::start() {
 }
 
 void ClientHandler::stop() {
-    skt.shutdown(2);
+    try {
+        skt.shutdown(2);
+    } catch (...) {}
     send_queue.close();
 }
 

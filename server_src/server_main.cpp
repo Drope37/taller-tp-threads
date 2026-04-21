@@ -19,7 +19,9 @@ private:
 
 public:
     explicit Server(const char* port):
-            listener(port), gameloop(gameloop_queue), acceptor(listener, gameloop_queue, monitor) {}
+            listener(port),
+            gameloop(gameloop_queue, monitor),
+            acceptor(listener, gameloop_queue, monitor) {}
 
     Server(const Server&) = delete;
     Server& operator=(const Server&) = delete;
