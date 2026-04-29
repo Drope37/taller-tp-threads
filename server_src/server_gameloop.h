@@ -22,9 +22,6 @@ private:
     void process_commands();
     void simulate_world();
 
-    static std::vector<uint8_t> build_defeat_msg(const std::string& player_name, uint8_t npc_code);
-    static std::vector<uint8_t> build_spawn_msg(uint8_t npc_code);
-
 protected:
     void run() override;
 
