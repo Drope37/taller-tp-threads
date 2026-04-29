@@ -5,6 +5,7 @@
 #include <string>
 
 #include "../common_src/common_socket.h"
+
 #include "client_protocol.h"
 
 class Client {
@@ -27,5 +28,3 @@ public:
 };
 
 #endif  // CLIENT_CLIENT_H_
-
-

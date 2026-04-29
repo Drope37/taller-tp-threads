@@ -4,10 +4,10 @@
 #include <stdexcept>
 
 const std::map<std::string, uint8_t> Client::NPC_CODES = {
-    {"Orc", 1}, {"Wolf", 2}, {"Dragon", 3}, {"Skeleton", 4}};
+        {"Orc", 1}, {"Wolf", 2}, {"Dragon", 3}, {"Skeleton", 4}};
 
 const std::map<uint8_t, std::string> Client::NPC_NAMES = {
-    {1, "Orc"}, {2, "Wolf"}, {3, "Dragon"}, {4, "Skeleton"}};
+        {1, "Orc"}, {2, "Wolf"}, {3, "Dragon"}, {4, "Skeleton"}};
 
 Client::Client(const char* host, const char* port): skt(host, port), protocol(skt) {}
 

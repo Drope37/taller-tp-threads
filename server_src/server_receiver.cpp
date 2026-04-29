@@ -1,5 +1,7 @@
 #include "server_receiver.h"
 
+#include <string>
+
 #include "server_protocol.h"
 
 Receiver::Receiver(Socket& skt, Queue<GameCommand>& gameloop_queue,

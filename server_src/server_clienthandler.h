@@ -2,6 +2,7 @@
 #define SERVER_CLIENTHANDLER_H_
 
 #include <atomic>
+#include <vector>
 
 #include "../common_src/common_queue.h"
 #include "../common_src/common_socket.h"

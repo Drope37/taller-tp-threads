@@ -7,8 +7,7 @@
 
 #include "../common_src/common_protocol_constants.h"
 
-std::vector<uint8_t> Protocol::build_defeat_msg(const std::string& player_name,
-                                                  uint8_t npc_code) {
+std::vector<uint8_t> Protocol::build_defeat_msg(const std::string& player_name, uint8_t npc_code) {
     std::vector<uint8_t> msg;
     msg.push_back(MSG_EVENT);
     msg.push_back(MSG_DEFEATED);

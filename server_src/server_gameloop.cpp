@@ -5,8 +5,9 @@
 #include <string>
 #include <thread>
 
-#include "server_protocol.h"
 #include "../common_src/common_protocol_constants.h"
+
+#include "server_protocol.h"
 
 GameLoop::GameLoop(Queue<GameCommand>& queue, ClientsMonitor& monitor):
         command_queue(queue), monitor(monitor), running(false) {
@@ -23,7 +24,8 @@ void GameLoop::process_commands() {
             if (npc.get_code() == cmd.npc_code) {
                 if (npc.defeat()) {
                     std::cout << cmd.player_name << " defeated " << npc.get_name() << std::endl;
-                    std::vector<uint8_t> msg = Protocol::build_defeat_msg(cmd.player_name, npc.get_code());
+                    std::vector<uint8_t> msg =
+                            Protocol::build_defeat_msg(cmd.player_name, npc.get_code());
                     monitor.broadcast(msg);
                 }
             }

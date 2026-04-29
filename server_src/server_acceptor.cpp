@@ -1,6 +1,7 @@
 #include "server_acceptor.h"
 
 #include <memory>
+#include <string>
 #include <utility>
 
 Acceptor::Acceptor(Socket& listener, Queue<GameCommand>& gameloop_queue, ClientsMonitor& monitor):
